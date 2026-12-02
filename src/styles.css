@@ -290,3 +290,53 @@ table .verdict-badge { margin: 0; padding: 3px 8px; display: inline-block; font-
   .event-item { grid-template-columns: 50px 86px 1fr; }
   .event-pos { display: none; }
 }
+
+/* ---------- 文件流扫描 ---------- */
+.view-switch { display: flex; gap: 6px; margin: 0 0 16px; }
+.scan-lab h2 { margin-bottom: 8px; }
+.scan-pattern {
+  min-width: 240px;
+  background: #0c1120;
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+.scan-pattern:focus { outline: none; border-color: var(--accent); }
+.scan-pending { margin-top: 12px; }
+.range-bar {
+  display: flex;
+  height: 14px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  overflow: hidden;
+  margin: 10px 0 6px;
+  background: repeating-linear-gradient(45deg, #222c44, #222c44 6px, #1a2237 6px, #1a2237 12px);
+}
+.range-confirmed { background: var(--ok); }
+.range-unscanned { background: transparent; }
+.scan-metrics { grid-template-columns: repeat(6, 1fr); }
+.scan-results { margin-top: 14px; }
+.scan-preview { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.record-window {
+  background: #0c1120;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 6px 0;
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+}
+.scan-sessions { margin-top: 16px; }
+.scan-bench { margin-top: 16px; }
+.scan-lab .bench-table td, .scan-lab .saved-table td { vertical-align: middle; }
+
+@media (max-width: 1180px) {
+  .scan-metrics { grid-template-columns: repeat(3, 1fr); }
+}

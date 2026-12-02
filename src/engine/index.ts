@@ -9,6 +9,7 @@ import type {
   AstNode,
   EngineKind,
   MatchBudget,
+  MatchOptions,
   MatchResult,
   Nfa,
   ParseError,
@@ -43,11 +44,15 @@ export function runMatch(
   input: string,
   engine: EngineKind,
   budget: MatchBudget = DEFAULT_BUDGET,
+  options: MatchOptions = {},
 ): MatchResult {
   return engine === 'backtrack'
-    ? runBacktrack(compiled.nfa, input, budget)
-    : runNfa(compiled.nfa, input, budget);
+    ? runBacktrack(compiled.nfa, input, budget, options)
+    : runNfa(compiled.nfa, input, budget, options);
 }
+
+/** 记录级扫描只需结论与统计，不保留逐事件轨迹，避免为每条记录缓存整条事件流。 */
+export const SCAN_OPTIONS: MatchOptions = { collectEvents: false };
 
 /** 仅取布尔结论（match / 非 match），供两路等价性对照与测试使用。 */
 export function accepts(compiled: CompiledRegex, input: string, engine: EngineKind): boolean {

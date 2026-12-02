@@ -5,7 +5,7 @@
 // 卡死单步，路径长度也有了有限上界。不同路径允许到达同一配置并重新探索，
 // 这正是歧义前缀被反复试探的来源；峰值同时保留的配置数很小（栈深）。
 
-import type { MatchBudget, MatchResult, Nfa, TraceEvent } from './types';
+import type { MatchBudget, MatchOptions, MatchResult, Nfa, TraceEvent } from './types';
 import { cpLabel, isSurrogate, toCodePoints } from './utf';
 
 /** 父链持久化的路径集合：只存本配置新增的 key，查询沿祖先链向上。 */
@@ -49,7 +49,13 @@ interface BConfig {
   span: TraceEvent['span'];
 }
 
-export function runBacktrack(nfa: Nfa, input: string, budget: MatchBudget): MatchResult {
+export function runBacktrack(
+  nfa: Nfa,
+  input: string,
+  budget: MatchBudget,
+  options: MatchOptions = {},
+): MatchResult {
+  const collect = options.collectEvents !== false;
   const points = toCodePoints(input);
   const events: TraceEvent[] = [];
   let expansions = 0;
@@ -65,6 +71,7 @@ export function runBacktrack(nfa: Nfa, input: string, budget: MatchBudget): Matc
   };
 
   const emit = (e: Omit<TraceEvent, 'seq' | 'liveConfigs' | 'candidates'>, candidates: number[]): boolean => {
+    if (!collect) return true; // 只求结论时不做轨迹记录，也不触发事件预算
     if (events.length >= budget.maxEvents) {
       budgetNote = `事件数达到上限 ${budget.maxEvents}，执行被截断，尚未得出最终结论`;
       return false;

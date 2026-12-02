@@ -108,6 +108,11 @@ export const DEFAULT_BUDGET: MatchBudget = {
   maxExpansions: 50000,
 };
 
+/** 执行选项。collectEvents=false 时只求结论与统计，不保留逐事件轨迹（供文件扫描逐记录执行复用）。 */
+export interface MatchOptions {
+  collectEvents?: boolean;
+}
+
 export type MatchVerdict = 'match' | 'reject' | 'budget';
 
 export interface MatchResult {

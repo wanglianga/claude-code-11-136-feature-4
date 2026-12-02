@@ -4,10 +4,16 @@
 // 歧义前缀在此被合并：同一状态在同一位置只保留一份，
 // 因此不会像回溯机那样为相同前缀反复失败；代价是要持有一整组活跃状态。
 
-import type { MatchBudget, MatchResult, Nfa, TraceEvent } from './types';
+import type { MatchBudget, MatchOptions, MatchResult, Nfa, TraceEvent } from './types';
 import { cpLabel, isSurrogate, toCodePoints } from './utf';
 
-export function runNfa(nfa: Nfa, input: string, budget: MatchBudget): MatchResult {
+export function runNfa(
+  nfa: Nfa,
+  input: string,
+  budget: MatchBudget,
+  options: MatchOptions = {},
+): MatchResult {
+  const collect = options.collectEvents !== false;
   const points = toCodePoints(input);
   const events: TraceEvent[] = [];
   let expansions = 0;
@@ -15,6 +21,7 @@ export function runNfa(nfa: Nfa, input: string, budget: MatchBudget): MatchResul
   let budgetNote: string | undefined;
 
   const emit = (e: Omit<TraceEvent, 'seq' | 'liveConfigs' | 'candidates'>, candidates: number[]): boolean => {
+    if (!collect) return true; // 只求结论时不做轨迹记录，也不触发事件预算
     if (events.length >= budget.maxEvents) {
       budgetNote = `事件数达到上限 ${budget.maxEvents}，执行被截断，尚未得出最终结论`;
       return false;

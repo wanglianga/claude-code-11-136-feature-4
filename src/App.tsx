@@ -7,6 +7,7 @@ import { AstTree } from './components/AstTree';
 import { NfaGraph } from './components/NfaGraph';
 import { EventList } from './components/EventList';
 import { BenchmarkPanel } from './components/BenchmarkPanel';
+import { FileScanLab } from './components/FileScanLab';
 import { deleteExperiment, listExperiments, newId, saveExperiment, type SavedExperiment } from './db';
 import { buildExport, downloadJson, parseImport, ImportValidationError } from './persistence';
 
@@ -29,9 +30,10 @@ const PRESETS: Preset[] = [
 ];
 
 type Tab = 'nfa' | 'ast' | 'benchmark' | 'saved';
+type View = 'single' | 'file';
 
 export default function App() {
-  const [pattern, setPattern] = useState('(a|aa)*b');
+  const [view, setView] = useState<View>('single');  const [pattern, setPattern] = useState('(a|aa)*b');
   const [input, setInput] = useState('aaaa');
   const [engine, setEngine] = useState<EngineKind>('backtrack');
   const [budget, setBudget] = useState<MatchBudget>({ ...DEFAULT_BUDGET });
@@ -166,8 +168,29 @@ export default function App() {
         <p className="subtitle">
           自实现解析 · Thompson NFA · 回溯 / 集合模拟双引擎 · 全程单步可检查 · 本地 IndexedDB 持久化
         </p>
+        <div className="view-switch" role="tablist" aria-label="模式">
+          <button
+            role="tab"
+            aria-selected={view === 'single'}
+            className={view === 'single' ? 'tab active' : 'tab'}
+            onClick={() => setView('single')}
+          >
+            单输入实验
+          </button>
+          <button
+            role="tab"
+            aria-selected={view === 'file'}
+            className={view === 'file' ? 'tab active' : 'tab'}
+            onClick={() => setView('file')}
+          >
+            文件流扫描
+          </button>
+        </div>
       </header>
 
+      {view === 'file' ? (
+        <FileScanLab pattern={pattern} onPatternChange={setPattern} />
+      ) : (
       <div className="main-grid">
         {/* 左列：编辑与控制 */}
         <div className="col-left">
@@ -349,6 +372,7 @@ export default function App() {
           </section>
         </div>
       </div>
+      )}
 
       {toast && <div className="toast">{toast}</div>}
     </div>
